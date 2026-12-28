@@ -115,6 +115,11 @@
     #start-overlay h1 { font-size: 30px; }
     #banner { font-size: 30px; }
   }
+  .controls { position: fixed; left: 0; right: 0; bottom: 0; }
+  @media (orientation: landscape) and (max-height: 600px) {
+    .btn { width: 54px; height: 54px; }
+    .actions { grid-template-columns: repeat(4, 54px); }
+  }
 </style>
 </head>
 <body>
@@ -150,6 +155,7 @@
     <h1>IRON FIST</h1>
     <p>Move: ◀ ▶ ▲ | Attack: PUNCH, KICK, UPPER | Defend: BLOCK</p>
     <p>PC Keys: A/D Move, W Jump, S Block, J/K/L Attacks</p>
+    <small style="opacity:.6">Version 3</small>
     <button id="start-btn" class="action-cta">TAP TO FIGHT</button>
   </div>
 
@@ -397,6 +403,11 @@ window.addEventListener('load', function () {
   startBtn.addEventListener('click', () => {
     SFX.unlock();
     startOverlay.style.display = 'none';
+    // Full screen hides the address bar on phones that support it
+    const root = document.documentElement;
+    if (matchMedia('(pointer: coarse)').matches && root.requestFullscreen) {
+      root.requestFullscreen().then(() => setTimeout(resize, 300)).catch(() => {});
+    }
     resetRound(true);
   });
 

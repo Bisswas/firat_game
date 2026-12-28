@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
 <title>Iron Fist - 1v1 Fighter</title>
 <style>
   * { box-sizing: border-box; user-select: none; -webkit-user-select: none; touch-action: none; }
@@ -96,6 +96,24 @@
   @media (min-width: 700px) {
     .btn { width: 68px; height: 68px; font-size: 13px; }
     .actions { grid-template-columns: repeat(2, 68px); }
+  }
+  #game-wrap { position: fixed; inset: 0; width: 100%; height: 100%; height: 100dvh; bottom: auto; }
+  .hud { padding-left: max(14px, env(safe-area-inset-left)); padding-right: max(14px, env(safe-area-inset-right)); }
+  .controls {
+    padding-left: max(16px, env(safe-area-inset-left)); padding-right: max(16px, env(safe-area-inset-right));
+    padding-bottom: max(14px, env(safe-area-inset-bottom));
+  }
+  @media (orientation: landscape) and (max-height: 540px) {
+    .hud { padding-top: 6px; padding-bottom: 4px; }
+    #timer { font-size: 20px; }
+    .hp-bg { height: 14px; }
+    .controls { padding-top: 0; padding-bottom: max(8px, env(safe-area-inset-bottom)); }
+    .pad { gap: 8px; }
+    .btn { width: 56px; height: 56px; font-size: 11px; }
+    .actions { grid-template-columns: repeat(2, 56px); gap: 8px; }
+    #start-overlay { gap: 8px; padding: 8px; }
+    #start-overlay h1 { font-size: 30px; }
+    #banner { font-size: 30px; }
   }
 </style>
 </head>
@@ -308,8 +326,9 @@ window.addEventListener('load', function () {
   }
 
   function resize() {
-    W = window.innerWidth || document.documentElement.clientWidth || 800;
-    H = window.innerHeight || document.documentElement.clientHeight || 450;
+    const wrap = document.getElementById('game-wrap');
+    W = wrap.clientWidth || window.innerWidth || 800;
+    H = wrap.clientHeight || window.innerHeight || 450;
     const dpr = Math.min(2, window.devicePixelRatio || 1);
     canvas.width = W * dpr; canvas.height = H * dpr;
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
@@ -320,6 +339,8 @@ window.addEventListener('load', function () {
     if (p2) { p2.x = Math.min(W - 45, Math.max(45, p2.x)); if (p2.y > GROUND) p2.y = GROUND; }
   }
   window.addEventListener('resize', resize);
+  window.addEventListener('orientationchange', () => setTimeout(resize, 300));
+  if (window.visualViewport) window.visualViewport.addEventListener('resize', resize);
   resize();
 
   /* ---------------- GAME STATE ---------------- */
